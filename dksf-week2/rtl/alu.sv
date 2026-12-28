@@ -15,12 +15,12 @@ module alu
     unique case (op_i)
       ALU_ADD:  res_o = a_i + b_i;
       ALU_SUB:  res_o = a_i - b_i;
-      ALU_SLL:  res_o = 32'd0;                              // TODO
-      ALU_SLT:  res_o = {31'd0, a_i < b_i};
-      ALU_SLTU: res_o = 32'd0;                              // TODO
+      ALU_SLL:  res_o = a_i << b_i[4:0];
+      ALU_SLT:  res_o = {31'd0, $signed(a_i) < $signed(b_i)};
+      ALU_SLTU: res_o = {31'd0, a_i < b_i};
+      ALU_SRA:  res_o = $signed(a_i) >>> b_i[4:0]; 
       ALU_XOR:  res_o = a_i ^ b_i;
       ALU_SRL:  res_o = a_i >> b_i[4:0];
-      ALU_SRA:  res_o = a_i >> b_i[4:0];
       ALU_OR:   res_o = a_i | b_i;
       ALU_AND:  res_o = a_i & b_i;
       default:  res_o = 32'd0;

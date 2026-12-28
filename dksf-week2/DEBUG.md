@@ -1,21 +1,37 @@
 # Debug log - Week 2
 
-Log every real bug you find: at least two. Write the Hypothesis BEFORE you look at the code.
+## Bug 1: Duplicate immediate format case
 
-## Bug 1: <short title>
-Date: <date>    Block: <alu / imm_gen / rv32i_pkg>    Found by: <checker / lint / review>
-Symptom: <the exact FAIL or warning line>
-Hypothesis: <what you thought was wrong, before looking>
-Root cause: <what was actually wrong: which signal, which operation, why>
-Fix: <what you changed>
-Proof: <which check now passes, and which check fails if the bug comes back>
-Lesson: <one line you will remember>
+Date: 2026-12-28
+Block: imm_gen
+Found by: Verilator simulation
 
-## Bug 2: <short title>
-Date: <date>    Block: <...>    Found by: <...>
-Symptom: <...>
-Hypothesis: <...>
-Root cause: <...>
-Fix: <...>
-Proof: <...>
-Lesson: <...>
+Symptom: Verilator reported: unique case, but multiple matches found for 3'h0.
+
+Hypothesis: I suspected that the immediate type selection was matching more than one case item.
+
+Root cause: IMM_I was declared twice inside the unique case statement.
+
+Fix: Removed the duplicate case item and kept only one entry for each immediate format.
+
+Proof: The imm_gen checker passed 10030/10030 checks with seed 1 and passed additional tests with seeds 7 and 42.
+
+Lesson: Always check for duplicate case items when using unique case statements.
+
+## Bug 2: Incorrect ALU operations
+
+Date: 2026-12-28
+Block: alu
+Found by: Code review and ALU checker
+
+Symptom: SLL and SLTU were incomplete, SLT used unsigned comparison, and SRA used a logical right shift.
+
+Hypothesis: I suspected that the shift and comparison operations needed corrections to follow RV32I behaviour.
+
+Root cause: The shift-left and unsigned comparison operations were unfinished. Signed comparison and arithmetic right shift were implemented incorrectly.
+
+Fix: Implemented left shift, unsigned comparison, signed comparison, and arithmetic right shift correctly.
+
+Proof: The ALU checker passed 11000/11000 checks with seed 1 and passed additional tests with seeds 7 and 42.
+
+Lesson: Signed and unsigned operations must be handled carefully in processor design.
