@@ -1,4 +1,5 @@
 # Trace: ADD x3, x1, x2 through Kalam-SoC
+<!-- A worked example of another instruction, in this same form: examples/trace_example_addi.md -->
 Name: <your name>    Date: <date>
 
 The instruction, as the assembler writes it: `add x3, x1, x2`. Before it runs: x1 = <value>, x2 = <value>.

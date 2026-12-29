@@ -68,6 +68,7 @@ dksf-week3/
 │   ├── regfile_props.sv     three properties of the register file
 │   └── spi_xfer_props.sv    four properties of the SPI controller
 ├── trace/add_x3.md        YOUR TRACE (A6): ADD x3, x1, x2 through the processor
+│                          (worked example of another instruction: examples/trace_example_addi.md)
 ├── spec/                  YOUR SPECS: templates to copy (one for an FSM)
 ├── DEBUG.md               YOUR DEBUG LOG: at least three real bugs
 ├── REFLECTION.md          YOUR REFLECTION: five answers
@@ -395,6 +396,10 @@ what every stage of the single-cycle processor does, with the actual values. Und
 which signals carry which values for THIS instruction, and what would go wrong if that block had a
 bug. Include the instruction's 32-bit word in hex (decode it by hand, as in Week 2). At least 250
 words.
+
+**A worked example** of a different instruction, `addi x5, x5, -1`, written the way we expect yours:
+[examples/trace_example_addi.md](examples/trace_example_addi.md). Read it first. It ends with seven
+questions that show what is different for an R-type like ADD, and tips for the walkthrough.
 
 The checker only checks the headings, the word and the length (5 points). The real test is your
 five-minute walkthrough at the end of the week, in front of mentors, as in a design review.
