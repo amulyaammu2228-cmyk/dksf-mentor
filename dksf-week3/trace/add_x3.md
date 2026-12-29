@@ -1,7 +1,7 @@
 # Trace: ADD x3, x1, x2 through Kalam-SoC
-<!-- A worked example of another instruction, in this same form: examples/trace_example_addi.md --> 
+A worked example of another instruction, in this same form:<!--examples/trace_example_addi.md -->
 Name: <your name>    Date: <date>
-
+ 
 The instruction, as the assembler writes it: `add x3, x1, x2`. Before it runs: x1 = <value>, x2 = <value>.
 Its 32-bit word, in hex: <8 hex digits>. Its fields (decode it by hand, as in Week 2): <funct7, rs2, rs1, funct3, rd, opcode>
 
