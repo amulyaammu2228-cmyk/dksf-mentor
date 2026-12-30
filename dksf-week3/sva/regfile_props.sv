@@ -19,6 +19,39 @@ module regfile_props (
   input logic [4:0]  rd_i,
   input logic [31:0] rd_data_i
 );
-  // TODO: RP1, RP2 (both ports), RP3.
 
+  // RP1: x0 always reads zero on both read ports
+  always_comb begin
+    if (rs1_i == 5'd0)
+      rp1_rs1: assert (rs1_data_o == 32'd0)
+        else $error("RP1: rs1 x0 read is not zero");
+
+    if (rs2_i == 5'd0)
+      rp1_rs2: assert (rs2_data_o == 32'd0)
+        else $error("RP1: rs2 x0 read is not zero");
+  end
+
+  // RP2: A valid write must be visible on both read ports next cycle
+  rp2_rs1: assert property (
+    @(posedge clk)
+    disable iff (!rst_n)
+    ($past(rst_n) && $past(we_i) && ($past(rd_i) != 5'd0) &&
+     (rs1_i == $past(rd_i)))
+    |-> (rs1_data_o == $past(rd_data_i))
+  ) else $error("RP2: rs1 did not read back previous write");
+
+  rp2_rs2: assert property (
+    @(posedge clk)
+    disable iff (!rst_n)
+    ($past(rst_n) && $past(we_i) && ($past(rd_i) != 5'd0) &&
+     (rs2_i == $past(rd_i)))
+    |-> (rs2_data_o == $past(rd_data_i))
+  ) else $error("RP2: rs2 did not read back previous write");
+
+  // RP3: Both read ports must return zero after a reset
+  rp3_reset: assert property (
+    @(posedge clk)
+    $past(!rst_n)
+    |-> (rs1_data_o == 32'd0 && rs2_data_o == 32'd0)
+  ) else $error("RP3: read data is not zero after reset");
 endmodule

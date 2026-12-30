@@ -9,7 +9,6 @@
 //       misaligned_o = 1 when a jump or a taken branch has a target that is not a multiple of 4.
 //       halt_i = 1 at an edge: the PC stays where it is and halted_o becomes 1, and stays 1.
 //       rst_n = 0 or core_hold_i = 1 at a rising edge: pc = 0 and halted = 0.
-// STARTER CODE: two TODOs, and one hidden bug. Find the bug, log it in DEBUG.md, then fix it.
 // -----------------------------------------------------------------------------
 module pc_unit
   import rv32i_pkg::ctrl_t;
@@ -27,32 +26,43 @@ module pc_unit
   output logic        halted_o,
   output logic        misaligned_o
 );
+
   logic [31:0] pc_q, next_pc;
   logic        halted_q;
 
   assign pc4_o = pc_q + 32'd4;
 
   always_comb begin
-    // TODO: JALR goes to alu_res_i with bit 0 cleared. Add it, and think about which case wins.
-    if (ctrl_i.jal || (ctrl_i.branch && br_taken_i)) next_pc = pc_q + imm_i;
-    else                                             next_pc = pc4_o;
+    if (ctrl_i.jalr)
+      next_pc = {alu_res_i[31:1], 1'b0};
+    else if (ctrl_i.jal || (ctrl_i.branch && br_taken_i))
+      next_pc = pc_q + imm_i;
+    else
+      next_pc = pc4_o;
   end
 
-  // TODO: misaligned_o, from the spec above.
-  assign misaligned_o = 1'b0;
+  assign misaligned_o =
+      (ctrl_i.jalr || ctrl_i.jal || (ctrl_i.branch && br_taken_i))
+      && (next_pc[1:0] != 2'b00);
 
   always_ff @(posedge clk) begin
-    if (!rst_n || core_hold_i) pc_q <= 32'd0;
-    else if (!halted_q && !halt_i) pc_q <= next_pc;
+    if (!rst_n || core_hold_i)
+      pc_q <= 32'd0;
+    else if (!halted_q && !halt_i)
+      pc_q <= next_pc;
   end
 
   always_ff @(posedge clk) begin
-    if (halt_i) halted_q <= 1'b1;
+    if (!rst_n || core_hold_i)
+      halted_q <= 1'b0;
+    else if (halt_i)
+      halted_q <= 1'b1;
   end
 
   assign pc_o     = pc_q;
   assign halted_o = halted_q;
 
   logic _unused;
-  assign _unused = &{1'b0, ctrl_i, alu_res_i};     // B1 reads only a few fields of ctrl_i
+  assign _unused = &{1'b0, ctrl_i, alu_res_i};
+
 endmodule

@@ -17,16 +17,20 @@ module regfile (
   input  logic [4:0]  rd_i,
   input  logic [31:0] rd_data_i
 );
+
   logic [31:0] x_q [0:31];
 
   always_ff @(posedge clk) begin
     if (!rst_n) begin
-      for (int i = 0; i < 32; i++) x_q[i] <= 32'd0;
-    end else if (we_i) begin
+      for (int i = 0; i < 32; i++)
+        x_q[i] <= 32'd0;
+    end
+    else if (we_i && rd_i != 5'd0) begin
       x_q[rd_i] <= rd_data_i;
     end
   end
 
-  assign rs1_data_o = x_q[rs1_i];
-  assign rs2_data_o = x_q[rs2_i];
+  assign rs1_data_o = (rs1_i == 5'd0) ? 32'd0 : x_q[rs1_i];
+  assign rs2_data_o = (rs2_i == 5'd0) ? 32'd0 : x_q[rs2_i];
+
 endmodule
