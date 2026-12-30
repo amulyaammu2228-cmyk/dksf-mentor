@@ -13,3 +13,4 @@ This will be the readme for initial assignments
 - GOWTHAM S
 - DHIRAJ J S
 - Manojit Das
+- C Amulya
